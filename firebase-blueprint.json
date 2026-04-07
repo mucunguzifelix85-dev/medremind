@@ -1,0 +1,95 @@
+{
+  "entities": {
+    "Organization": {
+      "title": "Organization",
+      "description": "Profile of the health institution and the user managing it.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "User's full name" },
+        "phoneNumber": { "type": "string", "description": "10-digit phone number" },
+        "idNumber": { "type": "string", "description": "16-digit ID number" },
+        "institutionName": { "type": "string", "description": "Name of the institution" },
+        "institutionEmail": { "type": "string", "format": "email", "description": "Official email of the institution" },
+        "institutionType": { 
+          "type": "string", 
+          "enum": ["poste de sante", "health center", "hospital", "pharmacy", "clinic"],
+          "description": "Type of health institution"
+        },
+        "isVerified": { "type": "boolean", "description": "Verification status" }
+      },
+      "required": ["name", "phoneNumber", "idNumber", "institutionName", "institutionEmail", "institutionType"]
+    },
+    "Patient": {
+      "title": "Patient",
+      "description": "Patient record and contact information.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Patient's full name" },
+        "phoneNumber": { "type": "string", "description": "10-digit phone number" },
+        "idNumber": { "type": "string", "description": "16-digit ID number" },
+        "placeOfBirth": { "type": "string", "description": "Patient's place of birth" },
+        "placeOfResidence": { "type": "string", "description": "Patient's current residence" },
+        "organizationId": { "type": "string", "description": "ID of the organization managing this patient" },
+        "medicines": { "type": "array", "items": { "type": "string" } },
+        "startDate": { "type": "string", "format": "date" },
+        "endDate": { "type": "string", "format": "date" },
+        "sessionTimes": { "type": "array", "items": { "type": "string" }, "description": "Specific times for medication" }
+      },
+      "required": ["name", "phoneNumber", "idNumber", "organizationId", "startDate", "endDate"]
+    },
+    "MedicationSchedule": {
+      "title": "Medication Schedule",
+      "description": "Schedule for a patient to take their medicine.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "description": "ID of the patient" },
+        "startDate": { "type": "string", "format": "date", "description": "Date to start taking medicine" },
+        "period": { "type": "number", "description": "Duration in days" },
+        "medicines": { 
+          "type": "array", 
+          "items": { "type": "string" },
+          "description": "List of medicines"
+        },
+        "sessions": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["morning", "midday", "evening"] },
+          "description": "Times of day to take medicine"
+        },
+        "customMessage": { "type": "string", "description": "Custom SMS reminder message" }
+      },
+      "required": ["patientId", "startDate", "period", "medicines", "sessions"]
+    },
+    "SMSLog": {
+      "title": "SMS Log",
+      "description": "History of sent and failed SMS notifications.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "description": "ID of the patient" },
+        "phoneNumber": { "type": "string", "description": "Recipient phone number" },
+        "message": { "type": "string", "description": "Content of the SMS" },
+        "status": { "type": "string", "enum": ["sent", "failed"], "description": "Delivery status" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "When the SMS was sent" },
+        "error": { "type": "string", "description": "Error message if failed" }
+      },
+      "required": ["patientId", "phoneNumber", "message", "status", "timestamp"]
+    }
+  },
+  "firestore": {
+    "organizations": {
+      "schema": "Organization",
+      "description": "Collection of health organizations."
+    },
+    "patients": {
+      "schema": "Patient",
+      "description": "Collection of patient records."
+    },
+    "medicationSchedules": {
+      "schema": "MedicationSchedule",
+      "description": "Collection of medication schedules."
+    },
+    "smsLogs": {
+      "schema": "SMSLog",
+      "description": "Collection of SMS logs."
+    }
+  }
+}

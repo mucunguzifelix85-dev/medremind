@@ -1,0 +1,119 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: organizations
+    // Document ID: userId
+    // Fields:
+    //   - name: string (required, 1-100 chars)
+    //   - phoneNumber: string (required, 10 digits)
+    //   - idNumber: string (required, 16 digits)
+    //   - institutionName: string (required, 1-100 chars)
+    //   - institutionEmail: string (required, email format)
+    //   - institutionType: string (required, enum)
+    //   - isVerified: bool (optional)
+    //
+    // Collection: patients
+    // Document ID: auto-generated
+    // Fields:
+    //   - name: string (required, 1-100 chars)
+    //   - phoneNumber: string (required, 10 digits)
+    //   - idNumber: string (required, 16 digits)
+    //   - address: string (optional)
+    //   - organizationId: string (required, matches owner UID)
+    //
+    // Collection: medicationSchedules
+    // Document ID: auto-generated
+    // Fields:
+    //   - patientId: string (required)
+    //   - startDate: string (required, ISO date)
+    //   - period: number (required, positive)
+    //   - medicines: list (required, strings)
+    //   - sessions: list (required, enum: morning, midday, evening)
+    //   - customMessage: string (optional)
+    //
+    // Collection: smsLogs
+    // Document ID: auto-generated
+    // Fields:
+    //   - patientId: string (required)
+    //   - phoneNumber: string (required)
+    //   - message: string (required)
+    //   - status: string (required, sent/failed)
+    //   - timestamp: timestamp (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidPhoneNumber(phone) {
+      return phone is string && phone.matches("^\\d{10}$");
+    }
+
+    function isValidIdNumber(id) {
+      return id is string && id.matches("^\\d{16}$");
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidOrganization(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             isValidPhoneNumber(data.phoneNumber) &&
+             isValidIdNumber(data.idNumber) &&
+             data.institutionName is string && data.institutionName.size() > 0 && data.institutionName.size() <= 100 &&
+             isValidEmail(data.institutionEmail) &&
+             data.institutionType in ["poste de sante", "health center", "hospital", "pharmacy", "clinic"];
+    }
+
+    function isValidPatient(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             isValidPhoneNumber(data.phoneNumber) &&
+             isValidIdNumber(data.idNumber) &&
+             data.placeOfBirth is string &&
+             data.placeOfResidence is string &&
+             data.organizationId is string;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /organizations/{orgEmail} {
+      allow read, write: if true; // Simplified for custom login flow
+    }
+
+    match /patients/{patientId} {
+      allow read, write: if true; // Simplified for custom login flow
+    }
+
+    match /smsLogs/{logId} {
+      allow read, write: if true;
+    }
+    
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

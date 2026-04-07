@@ -1,0 +1,5 @@
+{
+  "name": "MedRemind",
+  "description": "A comprehensive medication reminder and patient management system with automated SMS notifications for health institutions.",
+  "requestFramePermissions": []
+}
